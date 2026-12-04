@@ -145,6 +145,16 @@ export const products: Product[] = [
 // The category labels, in display order. Used for the filter chips and sections.
 export const categories = ["Sneakers", "Audio", "Wearables", "Gadgets"] as const;
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+/** Prefix a root-relative public asset path with the configured Next.js basePath. */
+export function withBasePath(path: string): string {
+  if (!BASE_PATH || !path.startsWith("/") || path.startsWith(`${BASE_PATH}/`)) {
+    return path;
+  }
+  return `${BASE_PATH}${path}`;
+}
+
 // Helper: look up one product by its id. Returns undefined if not found.
 export function getProduct(id: string): Product | undefined {
   return products.find((p) => p.id === id);
