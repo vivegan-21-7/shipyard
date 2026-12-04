@@ -1,12 +1,40 @@
+import type { Metadata } from "next";
+import dynamic from "next/dynamic";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductCard from "../../components/ProductCard";
 import Stars from "../../components/Stars";
 import { getProduct, products, relatedProducts } from "../../data/products";
 
+const Reviews = dynamic(() => import("./Reviews"), {
+  loading: () => <p className="reviews-loading">Loading reviews…</p>,
+});
+
 // Pre-build one static page per product at build time.
 export function generateStaticParams() {
   return products.map((product) => ({ id: product.id }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const product = getProduct(id);
+
+  if (!product) {
+    return {
+      title: "Product not found | ShipYard",
+      description: "We could not find that item in the ShipYard catalog.",
+    };
+  }
+
+  return {
+    title: `${product.name} | ShipYard`,
+    description: product.tagline,
+  };
 }
 
 export default async function ProductPage({
@@ -46,9 +74,15 @@ export default async function ProductPage({
           }}
         >
           {product.badge && <span className="card-badge">{product.badge}</span>}
-          <span className="detail-emoji" aria-hidden="true">
-            {product.emoji}
-          </span>
+          <Image
+            src={product.image}
+            alt={product.name}
+            width={680}
+            height={510}
+            className="detail-img"
+            preload
+            sizes="(max-width: 719px) 100vw, 340px"
+          />
         </div>
 
         <div className="detail-body">
@@ -67,6 +101,12 @@ export default async function ProductPage({
           </ul>
         </div>
       </article>
+
+      <Reviews
+        productId={product.id}
+        productName={product.name}
+        rating={product.rating}
+      />
 
       {related.length > 0 && (
         <section className="related">
