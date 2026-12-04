@@ -5,7 +5,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ProductCard from "../../components/ProductCard";
 import Stars from "../../components/Stars";
-import { getProduct, products, relatedProducts } from "../../data/products";
+import {
+  getProduct,
+  products,
+  relatedProducts,
+  withBasePath,
+} from "../../data/products";
 
 const Reviews = dynamic(() => import("./Reviews"), {
   loading: () => <p className="reviews-loading">Loading reviews…</p>,
@@ -75,7 +80,7 @@ export default async function ProductPage({
         >
           {product.badge && <span className="card-badge">{product.badge}</span>}
           <Image
-            src={product.image}
+            src={withBasePath(product.image)}
             alt={product.name}
             width={680}
             height={510}

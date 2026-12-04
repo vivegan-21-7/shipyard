@@ -68,8 +68,12 @@ export default function HomePage() {
 
           {/* Responsive grid: one card per product, straight from data. */}
           <div className="grid">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {products.map((product, index) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                preload={index === 0}
+              />
             ))}
           </div>
         </section>
